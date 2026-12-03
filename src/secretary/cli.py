@@ -117,6 +117,36 @@ def chat(cfg, task_id=None):
                         )
 
 
+def ask(cfg, text):
+    with api_client(cfg) as client:
+        client.get("/healthz", timeout=5).raise_for_status()
+        response = rpc(
+            client,
+            "SendMessage",
+            {
+                "message": {
+                    "role": "ROLE_USER",
+                    "messageId": uuid4().hex,
+                    "parts": [{"text": text}],
+                }
+            },
+        )
+        task = response.get("task")
+        if not task:
+            print(response)
+            return 0
+        status = task["status"]
+        state = status.get("state", "")
+        if state != "TASK_STATE_COMPLETED":
+            print_task_message(task)
+            print(f"Задача не завершена: {state}", file=sys.stderr)
+            return 1
+        for artifact in task.get("artifacts", []):
+            if artifact.get("name") == "answer":
+                print("".join(part.get("text", "") for part in artifact["parts"]))
+    return 0
+
+
 def doctor(cfg):
     from openai import OpenAI
 
@@ -286,6 +316,8 @@ def main():
     sub.add_parser("chat").add_argument(
         "--task-id", help="Продолжить ожидающую задачу A2A."
     )
+    ask_parser = sub.add_parser("ask", help="Одноразовый запрос без чата.")
+    ask_parser.add_argument("text", help="Текст запроса владельца.")
     auth = sub.add_parser("auth").add_subparsers(dest="action", required=True)
     for name in ("google", "pin-hash", "revoke-all"):
         auth.add_parser(name)
@@ -369,6 +401,8 @@ def run(args):
         return doctor(cfg)
     elif args.command == "chat":
         chat(cfg, args.task_id)
+    elif args.command == "ask":
+        return ask(cfg, args.text)
     elif args.command == "mcp":
         from secretary.mcp_bridge import serve_mcp
 

@@ -1,0 +1,9 @@
+[Unit]
+Description=Dionisiu Secretary scheduled briefing
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Agents/dionisiu-secretary-agent
+ExecStart=%h/Agents/dionisiu-secretary-agent/scripts/briefing.sh
