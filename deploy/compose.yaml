@@ -1,0 +1,30 @@
+services:
+  secretary:
+    image: localhost/dionisiu-secretary:local
+    build:
+      context: .
+      dockerfile: deploy/Containerfile
+    env_file: .env
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_CONTENT_DIR: /app/content
+    ports:
+      - "${APP_BIND_HOST:-127.0.0.1}:${APP_PORT:-8100}:${APP_PORT:-8100}"
+    userns_mode: "keep-id:uid=10001,gid=10001"
+    user: "10001:10001"
+    volumes:
+      - ./data:/app/data:Z
+      - ./config:/app/content:ro,Z
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=64m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "/app/healthcheck.py"]
+      interval: 30s
+      timeout: 5s
+      start_period: 25s
+      retries: 3
+    restart: unless-stopped
+    stop_grace_period: 30s

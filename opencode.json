@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "dionisiu-secretary": {
+        "type": "local",
+        "command": ["uv", "run", "--locked", "--with", "mcp==2.3.0", "secretary", "mcp"],
+        "codemode": false,
+        "protocol": "legacy",
+        "timeout": 600000
+      }
+    }
+  }
+}
