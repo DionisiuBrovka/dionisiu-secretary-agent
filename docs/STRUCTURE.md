@@ -6,7 +6,7 @@ This repository is a clean deployment template for the Dionisiu Secretary agent.
 
 | Path | Role |
 | --- | --- |
-| `src/secretary/` | Application code: A2A server, agent, service tools, memory, storage, CLI |
+| `src/secretary/` | Application code: A2A server, agent, service tools, memory, storage, CLI, in-process scheduler, and the MCP bridge (`secretary mcp` stdio plus the `/mcp` HTTP endpoint) |
 | `tests/` | Mock-based test suite |
 | `profile/` | Default agent profile: identity, communication style, owner template, tool and memory instructions, the heartbeat schedule (`HEARTBEAT.md`), and the default `skills/` set |
 | `deploy/` | Deployment artifacts: `compose.yaml`, `Containerfile`, Quadlet unit, container healthcheck |

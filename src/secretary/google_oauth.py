@@ -1,5 +1,6 @@
 import json
 import threading
+import webbrowser
 from urllib.parse import urlsplit
 
 from cryptography.fernet import Fernet
@@ -160,12 +161,18 @@ class Google:
             scopes=requested,
             autogenerate_code_verifier=True,
         )
+        try:
+            webbrowser.get()
+            open_browser = True
+        except webbrowser.Error:
+            open_browser = False
         credentials = flow.run_local_server(
             host=redirect.hostname,
             port=redirect.port,
             timeout_seconds=300,
             login_hint=cfg.google_account_email,
             prompt="consent",
+            open_browser=open_browser,
         )
         granted = credentials.granted_scopes or credentials.scopes or []
         if not credentials.refresh_token or set(requested) - set(granted):

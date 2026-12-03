@@ -19,6 +19,7 @@ from starlette.responses import JSONResponse, Response
 from secretary.agent import Secretary, load_skills
 from secretary.auth import Auth
 from secretary.config import Settings
+from secretary.mcp_bridge import mcp_http
 from secretary.schedule import scheduler_loop
 from secretary.server import Executor
 from secretary.storage import database, now
@@ -167,7 +168,8 @@ def create_app(settings=None, *, models=None):
                             scheduler_loop(cfg, app, stop)
                         )
                     try:
-                        yield
+                        async with mcp_sessions.run():
+                            yield
                     finally:
                         if scheduler:
                             stop.set()
@@ -188,6 +190,8 @@ def create_app(settings=None, *, models=None):
         create_agent_card_routes(card, cache_control="public, max-age=60")
     )
     app.router.routes.extend(create_jsonrpc_routes(handler, "/a2a"))
+    mcp_app, mcp_sessions = mcp_http(cfg)
+    app.mount("/mcp", mcp_app)
 
     @app.middleware("http")
     async def authorize(request, next_handler):

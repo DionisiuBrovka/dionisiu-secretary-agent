@@ -104,7 +104,25 @@ uv run pytest -q
 
 ## OpenCode
 
-В проекте есть `opencode.json` и команда `/secretary`. Запустите `uv run secretary serve`, затем `opencode --standalone mcp list` — сервер `dionisiu-secretary` должен появиться как connected.
+В сервере есть встроенный MCP-эндпоинт `/mcp` (Streamable HTTP) — тот же инструмент `ask_secretary`, что и в локальном мосте. Подключить из OpenCode:
+
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "dionisiu-secretary": {
+        "type": "remote",
+        "url": "http://<адрес сервера>:<порт>/mcp",
+        "headers": { "X-API-Key": "<ключ>" },
+        "timeout": 600000
+      }
+    }
+  }
+}
+```
+
+Конфиг кладётся в `opencode.json` проекта или в глобальный `~/.config/opencode/opencode.json` — тогда агент может жить на удалённом сервере, а локальная копия репозитория не нужна. Для разработки на той же машине остаётся локальный stdio-мост `uv run secretary mcp` (см. `opencode.json` в репозитории).
 
 ## Как устроено
 

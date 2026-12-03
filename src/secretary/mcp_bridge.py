@@ -137,18 +137,11 @@ async def delegate(
     }
 
 
-def serve_mcp(cfg):
-    try:
-        from mcp.server.mcpserver import Context, MCPServer
-    except ModuleNotFoundError as exc:
-        if exc.name != "mcp":
-            raise
-        raise ValueError(
-            "Запустите MCP через uv run --with mcp==2.3.0 secretary mcp."
-        ) from None
+def build_server(cfg):
+    from mcp.server.mcpserver import Context, MCPServer
 
     if cfg.auth_enabled and not cfg.auth_bearer_token.get_secret_value():
-        raise ValueError("Локальному MCP-подключению нужен AUTH_BEARER_TOKEN в .env.")
+        raise ValueError("Для MCP-подключения нужен AUTH_BEARER_TOKEN в .env.")
 
     server = MCPServer("dionisiu-secretary")
 
@@ -178,7 +171,7 @@ def serve_mcp(cfg):
                 )
             except httpx.ConnectError:
                 raise ValueError(
-                    "Запустите uv run secretary serve в папке секретаря."
+                    "Сервер секретаря недоступен по APP_PUBLIC_URL."
                 ) from None
             except httpx.HTTPStatusError as exc:
                 code = exc.response.status_code
@@ -186,4 +179,24 @@ def serve_mcp(cfg):
                     raise ValueError("Сервер отклонил Bearer-токен из .env.") from None
                 raise ValueError(f"Сервер секретаря вернул HTTP {code}.") from None
 
-    server.run(transport="stdio")
+    return server
+
+
+def serve_mcp(cfg):
+    build_server(cfg).run(transport="stdio")
+
+
+def mcp_http(cfg):
+    """Return the streamable-HTTP MCP app and its session manager for the lifespan."""
+    from mcp.server.transport_security import TransportSecuritySettings
+
+    server = build_server(cfg)
+    app = server.streamable_http_app(
+        streamable_http_path="/",
+        stateless_http=True,
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=False
+        ),
+        host="0.0.0.0",
+    )
+    return app, server.session_manager

@@ -6,7 +6,7 @@ dependencies = [
   "a2a-sdk[http-server,sqlite]>=1.4,<2", "fastapi", "uvicorn",
   "langchain>=1.2,<2", "langchain-openai", "langgraph>=1.2,<2", "langgraph-checkpoint-sqlite",
   "pydantic-settings", "google-api-python-client", "google-auth-oauthlib",
-  "cryptography", "aiosqlite", "httpx", "pyyaml", "tzdata"
+  "cryptography", "aiosqlite", "httpx", "pyyaml", "tzdata", "mcp==2.3.0"
 ]
 [project.scripts]
 secretary = "secretary.cli:main"
