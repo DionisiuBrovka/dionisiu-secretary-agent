@@ -46,7 +46,7 @@ Compose and Quadlet configure their health probes against the local `/healthz` e
 | `http://localhost:8100/audit` | Bearer-protected operation log |
 | `http://localhost:8100/auth/token` | PIN exchange for a temporary Bearer token, disabled by default |
 
-For external clients, supply the Agent Card URL and a Bearer token. For a public service, use an HTTPS reverse proxy, set the origin in `APP_PUBLIC_URL`, and turn off SSE buffering at the proxy. Compose binds to localhost by default. Set `APP_BIND_HOST` and `APP_PORT` to change the published address. Restrict access to the rootless account that owns the files and Podman process.
+For external clients, supply the Agent Card URL and a Bearer token. The agent accepts the same key as `Authorization: Bearer <key>` or as the `X-API-Key: <key>` header. For a public service, use an HTTPS reverse proxy, set the origin in `APP_PUBLIC_URL`, and turn off SSE buffering at the proxy. Compose binds to localhost by default. Set `APP_BIND_HOST` and `APP_PORT` to change the published address. Restrict access to the rootless account that owns the files and Podman process.
 
 ## Features
 

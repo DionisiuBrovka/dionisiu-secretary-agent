@@ -248,4 +248,6 @@ class Pin(BaseModel):
 
 def bearer(request):
     name, _, token = request.headers.get("authorization", "").partition(" ")
-    return token if name.casefold() == "bearer" else ""
+    if name.casefold() == "bearer" and token:
+        return token
+    return request.headers.get("x-api-key", "")

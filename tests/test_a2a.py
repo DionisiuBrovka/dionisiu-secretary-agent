@@ -57,6 +57,31 @@ def test_discovery_authorization_message_and_replay(settings):
         assert replay["status"]["state"] == "TASK_STATE_REJECTED"
 
 
+def test_x_api_key_header_is_accepted(settings):
+    app = create_app(settings, models=models(settings, AIMessage(content="Ответ.")))
+    key = settings.auth_bearer_token.get_secret_value()
+    with TestClient(app) as client:
+        request = body("Здравствуй")
+        assert (
+            client.post("/a2a", json=request, headers={"A2A-Version": "1.0"}).status_code
+            == 401
+        )
+        assert (
+            client.post(
+                "/a2a",
+                json=request,
+                headers={"X-API-Key": "wrong", "A2A-Version": "1.0"},
+            ).status_code
+            == 401
+        )
+        result = task(
+            client.post(
+                "/a2a", json=request, headers={"X-API-Key": key, "A2A-Version": "1.0"}
+            )
+        )
+        assert result["status"]["state"] == "TASK_STATE_COMPLETED"
+
+
 def test_stream_sends_task_status_and_artifact(settings):
     app = create_app(settings, models=models(settings, AIMessage(content="А" * 3000)))
     with TestClient(app) as client:
