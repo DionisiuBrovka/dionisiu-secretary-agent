@@ -8,7 +8,7 @@ This repository is a clean deployment template for the Dionisiu Secretary agent.
 | --- | --- |
 | `src/secretary/` | Application code: A2A server, agent, service tools, memory, storage, CLI |
 | `tests/` | Mock-based test suite |
-| `profile/` | Default agent profile: identity, communication style, owner template, tool and memory instructions, heartbeat template, and the default `skills/` set |
+| `profile/` | Default agent profile: identity, communication style, owner template, tool and memory instructions, the heartbeat schedule (`HEARTBEAT.md`), and the default `skills/` set |
 | `deploy/` | Deployment artifacts: `compose.yaml`, `Containerfile`, Quadlet unit, container healthcheck |
 | `scripts/` | Operator scripts: setup, container lifecycle, profile initialization, backup and restore, container smoke test |
 | `docs/` | Setup guides (Google OAuth) and this layout document |
@@ -21,7 +21,7 @@ This repository is a clean deployment template for the Dionisiu Secretary agent.
 | --- | --- | --- |
 | `.env` | `scripts/setup.sh` | Generated secrets: Bearer token, Google token encryption key, and the owner's settings |
 | `config/` | `scripts/init-config.sh` | Editable copy of `profile/`, mounted read-only into the container at `/app/content` |
-| `data/` | server startup | SQLite state: memory, checkpoints, control (tokens, encrypted Google credentials, operations), audit |
+| `data/` | server startup | SQLite state: memory, checkpoints, control (tokens, encrypted Google credentials, operations), audit; scheduled results in `data/scheduled/` |
 | `backups/` | `scripts/backup.sh` | Timestamped state archives |
 
 ## What never belongs to this repository

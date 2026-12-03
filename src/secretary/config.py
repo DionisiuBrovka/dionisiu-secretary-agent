@@ -67,6 +67,9 @@ class Settings(BaseSettings):
     audit_db_path: Path = Path("data/audit.sqlite3")
     control_db_path: Path = Path("data/control.sqlite3")
     memory_search_limit: int = Field(20, ge=1, le=100)
+    schedules_enabled: bool = True
+    schedule_path: Path | None = None
+    schedule_poll_seconds: int = Field(30, ge=5, le=3600)
     confirm_email_send: bool = True
     confirm_external_invitations: bool = True
     confirm_destructive_actions: bool = True

@@ -19,6 +19,7 @@ from starlette.responses import JSONResponse, Response
 from secretary.agent import Secretary, load_skills
 from secretary.auth import Auth
 from secretary.config import Settings
+from secretary.schedule import scheduler_loop
 from secretary.server import Executor
 from secretary.storage import database, now
 
@@ -159,7 +160,19 @@ def create_app(settings=None, *, models=None):
                         if cfg.tasks_read_only
                         else "чтение и запись",
                     )
-                    yield
+                    scheduler = None
+                    stop = asyncio.Event()
+                    if cfg.schedules_enabled and cfg.app_env != "test":
+                        scheduler = asyncio.create_task(
+                            scheduler_loop(cfg, app, stop)
+                        )
+                    try:
+                        yield
+                    finally:
+                        if scheduler:
+                            stop.set()
+                            scheduler.cancel()
+                            await asyncio.gather(scheduler, return_exceptions=True)
             finally:
                 await engine.dispose()
 

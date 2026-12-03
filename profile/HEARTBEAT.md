@@ -1,5 +1,21 @@
+---
+jobs:
+  - id: morning-briefing
+    schedule: "daily 09:00"
+    prompt: "Дай краткую утреннюю сводку: встречи на сегодня, важные письма и задачи на день."
+    enabled: false
+  - id: inbox-heartbeat
+    schedule: "every 2h"
+    prompt: "Проверь важные непрочитанные письма и коротко перечисли их."
+    enabled: false
+---
 # Heartbeat
 
-This file is a template for an optional scheduled briefing. The service currently handles incoming requests and does not run a heartbeat loop.
+Встроенный планировщик сервиса читает YAML-блок выше при старте и выполняет задачи по расписанию. Поля:
 
-If a timer is configured, use it for an explicit, read-only request such as checking upcoming events, urgent unread mail, or overdue tasks. Deliver a short Russian summary to the owner. Use the existing A2A health endpoint for uptime monitoring. Keep the timer and its delivery destination in the deployment configuration.
+- `id` — имя задачи (латиница, цифры, `_` и `-`);
+- `schedule` — `daily HH:MM`, `weekly <mon..sun> HH:MM` или `every <N>m|h`;
+- `prompt` — запрос от имени владельца;
+- `enabled` — включена ли задача.
+
+Запрос выполняется как обычная A2A-задача; результат сохраняется в `data/scheduled/` и пишется в журнал. Плановые задачи должны быть только на чтение: подтверждения для записи в неинтерактивном режиме некому дать. Файл читается при старте — после правок перезапустите сервис.

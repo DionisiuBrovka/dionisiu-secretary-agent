@@ -10,3 +10,4 @@ The project runs one FastAPI/Uvicorn process. The official SDK routes A2A 1.0, L
 - Add each skill in its own folder under `profile/skills/` with a SKILL.md and YAML metadata. The metadata is public in the Agent Card.
 - Write the agent's Markdown instructions and skill metadata in English. The secretary responds to the owner in Russian.
 - In OpenCode, send owner requests for Dionisiu Secretary through the local MCP tool `dionisiu-secretary_ask_secretary`. If it is unavailable, report that and give the command `opencode --standalone mcp list` from the project directory. Keep these requests on the local MCP path.
+- Scheduled jobs are declared in the profile `HEARTBEAT.md` and run through the local A2A endpoint. Keep them read-only; unattended runs cannot approve writes.

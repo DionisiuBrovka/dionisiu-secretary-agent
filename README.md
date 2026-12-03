@@ -76,28 +76,21 @@ uv run secretary history prune --older-than-days 90 --confirm PRUNE
 
 ## Расписание
 
-Сервис сам по расписанию ничего не запускает: планировщик — это внешний cron или systemd-таймер, который отправляет обычный A2A-запрос к работающему серверу. Для этого есть одноразовая команда `secretary ask`:
+У сервиса есть **встроенный планировщик**: при старте он читает задачи из `HEARTBEAT.md` в активном профиле (`config/HEARTBEAT.md` в контейнере, `profile/HEARTBEAT.md` локально) и выполняет их через внутренний A2A-вызов. Задачи задаются в YAML-блоке файла:
 
-```bash
-uv run secretary ask "Дай краткую сводку на сегодня"
+```yaml
+---
+jobs:
+  - id: morning-briefing
+    schedule: "daily 09:00"          # daily HH:MM | weekly mon 09:00 | every 2h
+    prompt: "Дай краткую утреннюю сводку: встречи на сегодня, важные письма и задачи на день."
+    enabled: true
+---
 ```
 
-В `deploy/` лежат готовые юниты `dionisiu-briefing.service` и `dionisiu-briefing.timer` (ежедневно в 09:00, текст запроса — в `scripts/briefing.sh`). Установка:
+Результаты сохраняются в `data/scheduled/<id>-<время>.md` и попадают в журнал. Плановые задачи должны быть **только на чтение**: подтверждения для записи в неинтерактивном режиме некому дать. Файл читается при старте — после правок перезапустите сервис (`./scripts/update.sh` или `restart`).
 
-```bash
-cp deploy/dionisiu-briefing.service deploy/dionisiu-briefing.timer ~/.config/systemd/user/
-systemctl --user daemon-reload
-systemctl --user enable --now dionisiu-briefing.timer
-journalctl --user -u dionisiu-briefing -n 50    # результат
-```
-
-Альтернатива — строка в `crontab -e`:
-
-```cron
-0 9 * * * cd /home/dionisiu/Agents/dionisiu-secretary-agent && ./scripts/briefing.sh >> data/briefing.log 2>&1
-```
-
-Плановые запросы должны быть **только на чтение**: подтверждения для записи в неинтерактивном режиме некому дать. Текст сводки задаётся в `scripts/briefing.sh` или аргументом команды; доставка — журнал systemd или файл.
+Внешний вариант (cron/systemd) остаётся доступен через одноразовую команду `secretary ask` и юниты `deploy/dionisiu-briefing.*` — если нужно запускать задачи, не перезапуская сервис.
 
 ## Проверки
 
